@@ -1,0 +1,47 @@
+# Example only — adapt paths, TLS certificates and module loading to your Linux distribution.
+# Requires ngx_http_geoip2_module and a current GeoLite2 Country database.
+
+geoip2 /usr/share/GeoIP/GeoLite2-Country.mmdb {
+    auto_reload 5m;
+    $geoip2_country_code country iso_code;
+}
+
+server {
+    listen 80;
+    server_name example.ir www.example.ir;
+
+    if ($geoip2_country_code != "IR") {
+        return 403;
+    }
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name example.ir www.example.ir;
+
+    ssl_certificate     /etc/letsencrypt/live/example.ir/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.ir/privkey.pem;
+
+    if ($geoip2_country_code != "IR") {
+        return 403;
+    }
+
+    root /var/www/services-programming;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~* \.(css|js|svg|png|jpg|jpeg|webp|ico)$ {
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800";
+        try_files $uri =404;
+    }
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+}
