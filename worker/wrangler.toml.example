@@ -1,0 +1,12 @@
+name = "hayper-order-api"
+main = "src/index.mjs"
+compatibility_date = "2026-12-30"
+
+[vars]
+ALLOWED_ORIGIN = "https://hayperdigitalearmin.floot.app"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hayper-orders"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
